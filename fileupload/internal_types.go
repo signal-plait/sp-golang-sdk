@@ -23,10 +23,19 @@ type initUploadResponse struct {
 type uploadDataInput struct {
 	clientID       uuid.UUID
 	tenantID       uuid.UUID
-	uploadID       string
+	uploadID       uuid.UUID
 	idempotencyKey string
 	body           io.Reader
 	contentLength  int64
 	contentType    string
 	digest         string
+}
+
+// initUploadInput is the input to the init call.
+type initUploadInput struct {
+	clientID     uuid.UUID
+	tenantID     uuid.UUID
+	filename     string
+	declaredSize *int64
+	autoMerge    *bool
 }

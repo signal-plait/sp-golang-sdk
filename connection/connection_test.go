@@ -61,6 +61,15 @@ func (s *tokenServer) handler() http.Handler {
 
 func newConn(t *testing.T, ts *tokenServer, dataHandler http.Handler) (connection.Connection, *httptest.Server) {
 	t.Helper()
+	return newConnRetry(t, ts, dataHandler, connection.RetryConfig{
+		MaxAttempts:    3,
+		InitialBackoff: 10 * time.Millisecond,
+		MaxBackoff:     50 * time.Millisecond,
+	})
+}
+
+func newConnRetry(t *testing.T, ts *tokenServer, dataHandler http.Handler, retry connection.RetryConfig) (connection.Connection, *httptest.Server) {
+	t.Helper()
 	mux := http.NewServeMux()
 	mux.Handle("/oauth/token", ts.handler())
 	if dataHandler != nil {
@@ -73,11 +82,7 @@ func newConn(t *testing.T, ts *tokenServer, dataHandler http.Handler) (connectio
 		ClientID:     "spc_test",
 		ClientSecret: "sp_secret_test",
 		AuthBase:     srv.URL,
-		Retry: connection.RetryConfig{
-			MaxAttempts:    3,
-			InitialBackoff: 10 * time.Millisecond,
-			MaxBackoff:     50 * time.Millisecond,
-		},
+		Retry:        retry,
 	})
 	if err != nil {
 		t.Fatalf("connection.New: %v", err)
@@ -307,7 +312,13 @@ func TestDo_ContextCancelExitsBackoff(t *testing.T) {
 	dataHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(503)
 	})
-	conn, srv := newConn(t, ts, dataHandler)
+	// A backoff far longer than the cancel, so the cancel always lands inside the wait.
+	conn, srv := newConnRetry(t, ts, dataHandler, connection.RetryConfig{
+		MaxAttempts:    3,
+		InitialBackoff: 5 * time.Second,
+		MaxBackoff:     5 * time.Second,
+		Jitter:         0.01,
+	})
 
 	ctx, cancel := context.WithCancel(context.Background())
 	go func() {

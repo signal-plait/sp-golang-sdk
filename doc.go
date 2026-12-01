@@ -16,8 +16,10 @@
 //	    Filename: "nightly.csv", Body: f,
 //	})
 //
-// Token exchange, caching, refresh, and 401 retry are handled
+// Token exchange, caching, refresh, 401 retry, and bounded retry of 5xx,
+// 429 and network errors (honouring Retry-After) are handled
 // automatically by the [connection] package and are invisible to the
 // caller. Errors from the API surface as [*APIError] with a Code field
-// that matches sentinel values via errors.Is.
+// that matches sentinel values via errors.Is, a Description fit to show a
+// user, and, on a guided refusal, Because and SuggestedFixes.
 package signalplait

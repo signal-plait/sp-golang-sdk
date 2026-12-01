@@ -11,13 +11,16 @@
 // Optional env:
 //
 //	SP_AUTH_BASE, SP_API_BASE       - override production endpoints
+//	SP_AUTO_MERGE=false             - process the file but leave merging it to you
 package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/google/uuid"
@@ -54,23 +57,53 @@ func main() {
 	}
 	defer in.Close()
 
-	logger.Info("uploading", "path", inputPath)
-	result, err := client.FileUpload.UploadFile(ctx, fileupload.UploadFileRequest{
+	req := fileupload.UploadFileRequest{
 		ClientID:        clientID,
 		TenantID:        tenantID,
-		Filename:        in.Name(),
+		Filename:        filepath.Base(in.Name()),
 		Body:            in,
 		ComputeDigest:   true,
 		PollUntilStored: true,
-	})
+	}
+	if os.Getenv("SP_AUTO_MERGE") == "false" {
+		off := false
+		req.AutoMerge = &off
+	}
+
+	logger.Info("uploading", "path", inputPath)
+	result, err := client.FileUpload.UploadFile(ctx, req)
 	if err != nil {
-		fatal("upload: %v", err)
+		reportUploadError(err)
+		os.Exit(1)
 	}
 	logger.Info("upload complete",
+		"uploadId", result.UploadID,
 		"state", result.State,
 		"bytes", result.BytesReceived,
 		"etag", result.ETag,
+		"fileIds", result.FileIDs,
 	)
+	for _, w := range result.Warnings {
+		logger.Warn("upload warning", "code", w.Code, "message", w.Message)
+	}
+}
+
+// reportUploadError branches on the typed refusals an upload can meet.
+func reportUploadError(err error) {
+	switch {
+	case errors.Is(err, signalplait.ErrDuplicateUpload):
+		if dup, ok := fileupload.DuplicateOf(err); ok {
+			fmt.Fprintf(os.Stderr, "ERROR: already uploaded as file %s (%s)\n", dup.FileID, dup.FileName)
+			return
+		}
+		fmt.Fprintln(os.Stderr, "ERROR: a file with this name and contents already exists")
+	case errors.Is(err, signalplait.ErrTooManyRows):
+		fmt.Fprintf(os.Stderr, "ERROR: %v\n", err)
+	case errors.Is(err, signalplait.ErrSubscriptionExpired):
+		fmt.Fprintln(os.Stderr, "ERROR: the subscription has ended; API access resumes when it is renewed")
+	default:
+		fmt.Fprintf(os.Stderr, "ERROR: upload: %v\n", err)
+	}
 }
 
 func mustEnv(key string) string {

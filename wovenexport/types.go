@@ -23,7 +23,7 @@ type ListVersionsRequest struct {
 // It carries the customer-relevant fields of a woven version - enough
 // to pick a version and dispatch the right per-version download call -
 // without leaking the server's internal blobs (plait / column / anomaly
-// / processing-rules snapshots, S3 keys, etc.).
+// / processing-rules snapshots, storage locations, etc.).
 type WovenVersionSummary struct {
 	VersionID            uint      `json:"versionId"`
 	VersionNumber        int       `json:"versionNumber"`
@@ -56,7 +56,7 @@ type ListVersionsResponse struct {
 
 // ExportMode selects the on-demand export shape.
 //   - ModeSingle: one CSV file streamed over the wire.
-//   - ModeMulti: a JSON index of per-top-category CSVs stored in S3,
+//   - ModeMulti: a JSON index of per-top-category CSVs held for download,
 //     each fetchable via DownloadVersionCategory.
 type ExportMode string
 
@@ -90,7 +90,7 @@ type ExportRequest struct {
 }
 
 // MultiExportResult is the JSON body returned for mode=multi exports.
-// Each entry in Files describes a per-top-category CSV stored in S3.
+// Each entry in Files describes a per-top-category CSV held for download.
 // Use DownloadVersionCategory (with VersionNumber/WovenVersionID and
 // TopCategorySlug) to fetch each one.
 type MultiExportResult struct {
@@ -104,12 +104,14 @@ type MultiExportResult struct {
 
 // MultiExportCategory is one row in MultiExportResult.Files.
 type MultiExportCategory struct {
-	TopCategoryID   uint     `json:"topCategoryId"`
-	TopCategorySlug string   `json:"topCategorySlug"`
-	S3Key           string   `json:"s3Key"`
-	FileSize        int64    `json:"fileSize"`
-	MetricColumns   []string `json:"metricColumns"`
-	DownloadURL     string   `json:"downloadUrl"`
+	TopCategoryID   uint   `json:"topCategoryId"`
+	TopCategorySlug string `json:"topCategorySlug"`
+	// S3Key is an internal locator kept for compatibility with v0.1.0. Do not
+	// rely on it; fetch the file with DownloadVersionCategory.
+	S3Key         string   `json:"s3Key"`
+	FileSize      int64    `json:"fileSize"`
+	MetricColumns []string `json:"metricColumns"`
+	DownloadURL   string   `json:"downloadUrl"`
 }
 
 // DownloadVersionRequest is the input to DownloadVersion / OpenVersion

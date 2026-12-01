@@ -1,6 +1,7 @@
 package signalplait
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -40,8 +41,12 @@ type Config struct {
 	Scopes []string
 
 	// HTTPClient is reused for both the token exchange and the
-	// customer-API calls. Defaults to an http.Client with a 30s
-	// timeout. Pass your own to set proxies, TLS config, etc.
+	// customer-API calls. The default sets connect (10s), TLS handshake
+	// (10s) and response-header (5m) timeouts but no overall Timeout, so a
+	// large download or upload is not cut off partway; bound a call with
+	// its context. Pass your own to set proxies, TLS config, or an overall
+	// Timeout; it is copied, its CheckRedirect is kept for API calls, and
+	// the token endpoint is never followed through a redirect. AuthBase and APIBase must be https (http only for localhost).
 	HTTPClient *http.Client
 
 	// Logger receives debug-level events for token mints and retries.
@@ -53,7 +58,7 @@ type Config struct {
 
 	// Retry tunes the SDK's 5xx/429/network retry policy. Zero values
 	// are replaced with defaults (3 attempts, 200ms initial backoff,
-	// 5s cap, 2x multiplier, 50% jitter).
+	// 5s cap, 2x multiplier, 50% jitter, Retry-After honoured up to 30s).
 	Retry connection.RetryConfig
 }
 
@@ -101,6 +106,9 @@ func New(cfg Config) (*Client, error) {
 	}
 
 	apiBase := strings.TrimRight(cfg.APIBase, "/")
+	if err := connection.ValidateBaseURL("APIBase", apiBase); err != nil {
+		return nil, err
+	}
 	return &Client{
 		Connection:  conn,
 		FileUpload:  fileupload.New(conn, apiBase),
@@ -115,4 +123,37 @@ func (c *Client) Close() error {
 		return nil
 	}
 	return c.Connection.Close()
+}
+
+// String and GoString redact the secret, so a Config printed with %v, %+v or
+// %#v (a log line, a panic) never carries it.
+func (c Config) String() string {
+	secret := ""
+	if c.ClientSecret != "" {
+		secret = "[redacted]"
+	}
+	return fmt.Sprintf("signalplait.Config{ClientID:%q ClientSecret:%q AuthBase:%q APIBase:%q}", c.ClientID, secret, c.AuthBase, c.APIBase)
+}
+
+// GoString is String, for %#v.
+func (c Config) GoString() string { return c.String() }
+
+// LogValue redacts the secret for slog, which would otherwise print the struct.
+func (c Config) LogValue() slog.Value {
+	secret := ""
+	if c.ClientSecret != "" {
+		secret = "[redacted]"
+	}
+	return slog.GroupValue(slog.String("ClientID", c.ClientID), slog.String("ClientSecret", secret), slog.String("AuthBase", c.AuthBase), slog.String("APIBase", c.APIBase))
+}
+
+// MarshalJSON redacts the secret, so a Config encoded to JSON carries none. It
+// also leaves out the scopes, retry policy, HTTP client, logger and user agent:
+// the JSON is for a log line, and cannot be read back as a working Config.
+func (c Config) MarshalJSON() ([]byte, error) {
+	secret := ""
+	if c.ClientSecret != "" {
+		secret = "[redacted]"
+	}
+	return json.Marshal(struct{ ClientID, ClientSecret, AuthBase, APIBase string }{c.ClientID, secret, c.AuthBase, c.APIBase})
 }

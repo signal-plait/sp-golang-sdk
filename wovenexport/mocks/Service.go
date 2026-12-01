@@ -18,10 +18,19 @@ func NewMockService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -74,7 +83,7 @@ type MockService_DownloadVersion_Call struct {
 //   - ctx context.Context
 //   - req wovenexport.DownloadVersionRequest
 //   - w io.Writer
-func (_e *MockService_Expecter) DownloadVersion(ctx interface{}, req interface{}, w interface{}) *MockService_DownloadVersion_Call {
+func (_e *MockService_Expecter) DownloadVersion(ctx any, req any, w any) *MockService_DownloadVersion_Call {
 	return &MockService_DownloadVersion_Call{Call: _e.mock.On("DownloadVersion", ctx, req, w)}
 }
 
@@ -146,7 +155,7 @@ type MockService_DownloadVersionCategory_Call struct {
 //   - ctx context.Context
 //   - req wovenexport.DownloadVersionCategoryRequest
 //   - w io.Writer
-func (_e *MockService_Expecter) DownloadVersionCategory(ctx interface{}, req interface{}, w interface{}) *MockService_DownloadVersionCategory_Call {
+func (_e *MockService_Expecter) DownloadVersionCategory(ctx any, req any, w any) *MockService_DownloadVersionCategory_Call {
 	return &MockService_DownloadVersionCategory_Call{Call: _e.mock.On("DownloadVersionCategory", ctx, req, w)}
 }
 
@@ -218,7 +227,7 @@ type MockService_DownloadVersionSnapshot_Call struct {
 //   - ctx context.Context
 //   - req wovenexport.DownloadVersionRequest
 //   - w io.Writer
-func (_e *MockService_Expecter) DownloadVersionSnapshot(ctx interface{}, req interface{}, w interface{}) *MockService_DownloadVersionSnapshot_Call {
+func (_e *MockService_Expecter) DownloadVersionSnapshot(ctx any, req any, w any) *MockService_DownloadVersionSnapshot_Call {
 	return &MockService_DownloadVersionSnapshot_Call{Call: _e.mock.On("DownloadVersionSnapshot", ctx, req, w)}
 }
 
@@ -291,7 +300,7 @@ type MockService_ExportMulti_Call struct {
 // ExportMulti is a helper method to define mock.On call
 //   - ctx context.Context
 //   - req wovenexport.ExportRequest
-func (_e *MockService_Expecter) ExportMulti(ctx interface{}, req interface{}) *MockService_ExportMulti_Call {
+func (_e *MockService_Expecter) ExportMulti(ctx any, req any) *MockService_ExportMulti_Call {
 	return &MockService_ExportMulti_Call{Call: _e.mock.On("ExportMulti", ctx, req)}
 }
 
@@ -358,7 +367,7 @@ type MockService_ExportSingle_Call struct {
 //   - ctx context.Context
 //   - req wovenexport.ExportRequest
 //   - w io.Writer
-func (_e *MockService_Expecter) ExportSingle(ctx interface{}, req interface{}, w interface{}) *MockService_ExportSingle_Call {
+func (_e *MockService_Expecter) ExportSingle(ctx any, req any, w any) *MockService_ExportSingle_Call {
 	return &MockService_ExportSingle_Call{Call: _e.mock.On("ExportSingle", ctx, req, w)}
 }
 
@@ -431,7 +440,7 @@ type MockService_ListVersions_Call struct {
 // ListVersions is a helper method to define mock.On call
 //   - ctx context.Context
 //   - req wovenexport.ListVersionsRequest
-func (_e *MockService_Expecter) ListVersions(ctx interface{}, req interface{}) *MockService_ListVersions_Call {
+func (_e *MockService_Expecter) ListVersions(ctx any, req any) *MockService_ListVersions_Call {
 	return &MockService_ListVersions_Call{Call: _e.mock.On("ListVersions", ctx, req)}
 }
 
@@ -499,7 +508,7 @@ type MockService_OpenSingleExport_Call struct {
 // OpenSingleExport is a helper method to define mock.On call
 //   - ctx context.Context
 //   - req wovenexport.ExportRequest
-func (_e *MockService_Expecter) OpenSingleExport(ctx interface{}, req interface{}) *MockService_OpenSingleExport_Call {
+func (_e *MockService_Expecter) OpenSingleExport(ctx any, req any) *MockService_OpenSingleExport_Call {
 	return &MockService_OpenSingleExport_Call{Call: _e.mock.On("OpenSingleExport", ctx, req)}
 }
 
@@ -567,7 +576,7 @@ type MockService_OpenVersion_Call struct {
 // OpenVersion is a helper method to define mock.On call
 //   - ctx context.Context
 //   - req wovenexport.DownloadVersionRequest
-func (_e *MockService_Expecter) OpenVersion(ctx interface{}, req interface{}) *MockService_OpenVersion_Call {
+func (_e *MockService_Expecter) OpenVersion(ctx any, req any) *MockService_OpenVersion_Call {
 	return &MockService_OpenVersion_Call{Call: _e.mock.On("OpenVersion", ctx, req)}
 }
 
@@ -635,7 +644,7 @@ type MockService_OpenVersionCategory_Call struct {
 // OpenVersionCategory is a helper method to define mock.On call
 //   - ctx context.Context
 //   - req wovenexport.DownloadVersionCategoryRequest
-func (_e *MockService_Expecter) OpenVersionCategory(ctx interface{}, req interface{}) *MockService_OpenVersionCategory_Call {
+func (_e *MockService_Expecter) OpenVersionCategory(ctx any, req any) *MockService_OpenVersionCategory_Call {
 	return &MockService_OpenVersionCategory_Call{Call: _e.mock.On("OpenVersionCategory", ctx, req)}
 }
 
@@ -703,7 +712,7 @@ type MockService_OpenVersionSnapshot_Call struct {
 // OpenVersionSnapshot is a helper method to define mock.On call
 //   - ctx context.Context
 //   - req wovenexport.DownloadVersionRequest
-func (_e *MockService_Expecter) OpenVersionSnapshot(ctx interface{}, req interface{}) *MockService_OpenVersionSnapshot_Call {
+func (_e *MockService_Expecter) OpenVersionSnapshot(ctx any, req any) *MockService_OpenVersionSnapshot_Call {
 	return &MockService_OpenVersionSnapshot_Call{Call: _e.mock.On("OpenVersionSnapshot", ctx, req)}
 }
 

@@ -17,10 +17,19 @@ func NewMockConnection(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockConnection {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockConnection{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -117,7 +126,7 @@ type MockConnection_Do_Call struct {
 
 // Do is a helper method to define mock.On call
 //   - req *http.Request
-func (_e *MockConnection_Expecter) Do(req interface{}) *MockConnection_Do_Call {
+func (_e *MockConnection_Expecter) Do(req any) *MockConnection_Do_Call {
 	return &MockConnection_Do_Call{Call: _e.mock.On("Do", req)}
 }
 
@@ -177,7 +186,7 @@ type MockConnection_Token_Call struct {
 
 // Token is a helper method to define mock.On call
 //   - ctx context.Context
-func (_e *MockConnection_Expecter) Token(ctx interface{}) *MockConnection_Token_Call {
+func (_e *MockConnection_Expecter) Token(ctx any) *MockConnection_Token_Call {
 	return &MockConnection_Token_Call{Call: _e.mock.On("Token", ctx)}
 }
 

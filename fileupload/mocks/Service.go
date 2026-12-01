@@ -17,10 +17,19 @@ func NewMockService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -36,6 +45,142 @@ type MockService_Expecter struct {
 
 func (_m *MockService) EXPECT() *MockService_Expecter {
 	return &MockService_Expecter{mock: &_m.Mock}
+}
+
+// GetUploadStatus provides a mock function for the type MockService
+func (_mock *MockService) GetUploadStatus(ctx context.Context, req fileupload.GetUploadStatusRequest) (*fileupload.UploadStatus, error) {
+	ret := _mock.Called(ctx, req)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetUploadStatus")
+	}
+
+	var r0 *fileupload.UploadStatus
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, fileupload.GetUploadStatusRequest) (*fileupload.UploadStatus, error)); ok {
+		return returnFunc(ctx, req)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, fileupload.GetUploadStatusRequest) *fileupload.UploadStatus); ok {
+		r0 = returnFunc(ctx, req)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*fileupload.UploadStatus)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, fileupload.GetUploadStatusRequest) error); ok {
+		r1 = returnFunc(ctx, req)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockService_GetUploadStatus_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUploadStatus'
+type MockService_GetUploadStatus_Call struct {
+	*mock.Call
+}
+
+// GetUploadStatus is a helper method to define mock.On call
+//   - ctx context.Context
+//   - req fileupload.GetUploadStatusRequest
+func (_e *MockService_Expecter) GetUploadStatus(ctx any, req any) *MockService_GetUploadStatus_Call {
+	return &MockService_GetUploadStatus_Call{Call: _e.mock.On("GetUploadStatus", ctx, req)}
+}
+
+func (_c *MockService_GetUploadStatus_Call) Run(run func(ctx context.Context, req fileupload.GetUploadStatusRequest)) *MockService_GetUploadStatus_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 fileupload.GetUploadStatusRequest
+		if args[1] != nil {
+			arg1 = args[1].(fileupload.GetUploadStatusRequest)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockService_GetUploadStatus_Call) Return(uploadStatus *fileupload.UploadStatus, err error) *MockService_GetUploadStatus_Call {
+	_c.Call.Return(uploadStatus, err)
+	return _c
+}
+
+func (_c *MockService_GetUploadStatus_Call) RunAndReturn(run func(ctx context.Context, req fileupload.GetUploadStatusRequest) (*fileupload.UploadStatus, error)) *MockService_GetUploadStatus_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetUploadStatuses provides a mock function for the type MockService
+func (_mock *MockService) GetUploadStatuses(ctx context.Context, req fileupload.GetUploadStatusesRequest) (*fileupload.BatchUploadStatus, error) {
+	ret := _mock.Called(ctx, req)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetUploadStatuses")
+	}
+
+	var r0 *fileupload.BatchUploadStatus
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, fileupload.GetUploadStatusesRequest) (*fileupload.BatchUploadStatus, error)); ok {
+		return returnFunc(ctx, req)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, fileupload.GetUploadStatusesRequest) *fileupload.BatchUploadStatus); ok {
+		r0 = returnFunc(ctx, req)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*fileupload.BatchUploadStatus)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, fileupload.GetUploadStatusesRequest) error); ok {
+		r1 = returnFunc(ctx, req)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockService_GetUploadStatuses_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUploadStatuses'
+type MockService_GetUploadStatuses_Call struct {
+	*mock.Call
+}
+
+// GetUploadStatuses is a helper method to define mock.On call
+//   - ctx context.Context
+//   - req fileupload.GetUploadStatusesRequest
+func (_e *MockService_Expecter) GetUploadStatuses(ctx any, req any) *MockService_GetUploadStatuses_Call {
+	return &MockService_GetUploadStatuses_Call{Call: _e.mock.On("GetUploadStatuses", ctx, req)}
+}
+
+func (_c *MockService_GetUploadStatuses_Call) Run(run func(ctx context.Context, req fileupload.GetUploadStatusesRequest)) *MockService_GetUploadStatuses_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 fileupload.GetUploadStatusesRequest
+		if args[1] != nil {
+			arg1 = args[1].(fileupload.GetUploadStatusesRequest)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockService_GetUploadStatuses_Call) Return(batchUploadStatus *fileupload.BatchUploadStatus, err error) *MockService_GetUploadStatuses_Call {
+	_c.Call.Return(batchUploadStatus, err)
+	return _c
+}
+
+func (_c *MockService_GetUploadStatuses_Call) RunAndReturn(run func(ctx context.Context, req fileupload.GetUploadStatusesRequest) (*fileupload.BatchUploadStatus, error)) *MockService_GetUploadStatuses_Call {
+	_c.Call.Return(run)
+	return _c
 }
 
 // UploadFile provides a mock function for the type MockService
@@ -74,7 +219,7 @@ type MockService_UploadFile_Call struct {
 // UploadFile is a helper method to define mock.On call
 //   - ctx context.Context
 //   - req fileupload.UploadFileRequest
-func (_e *MockService_Expecter) UploadFile(ctx interface{}, req interface{}) *MockService_UploadFile_Call {
+func (_e *MockService_Expecter) UploadFile(ctx any, req any) *MockService_UploadFile_Call {
 	return &MockService_UploadFile_Call{Call: _e.mock.On("UploadFile", ctx, req)}
 }
 

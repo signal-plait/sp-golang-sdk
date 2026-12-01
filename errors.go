@@ -15,6 +15,7 @@ var (
 	ErrInvalidRequest      = connection.ErrInvalidRequest
 	ErrInvalidClient       = connection.ErrInvalidClient
 	ErrInvalidScope        = connection.ErrInvalidScope
+	ErrInvalidGrant        = connection.ErrInvalidGrant
 	ErrUnsupportedGrant    = connection.ErrUnsupportedGrant
 	ErrUnauthorizedClient  = connection.ErrUnauthorizedClient
 	ErrInsufficientScope   = connection.ErrInsufficientScope
@@ -28,4 +29,15 @@ var (
 	ErrNotModified         = connection.ErrNotModified
 	ErrForbidden           = connection.ErrForbidden
 	ErrServerError         = connection.ErrServerError
+
+	ErrSubscriptionExpired    = connection.ErrSubscriptionExpired
+	ErrTemporarilyUnavailable = connection.ErrTemporarilyUnavailable
+	ErrServiceRestarting      = connection.ErrServiceRestarting
+	ErrDuplicateUpload        = connection.ErrDuplicateUpload
+	ErrUploadAlreadyCompleted = connection.ErrUploadAlreadyCompleted
+	ErrUploadBlocked          = connection.ErrUploadBlocked
+	ErrTooManyRows            = connection.ErrTooManyRows
 )
+
+// SuggestedFix is one way out of a guided refusal; see [APIError].SuggestedFixes.
+type SuggestedFix = connection.SuggestedFix

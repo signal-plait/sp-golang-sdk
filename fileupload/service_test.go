@@ -90,7 +90,7 @@ func TestUploadFile_RunsInitThenDataAndSendsExpectedHeaders(t *testing.T) {
 				t.Errorf("init: expected POST, got %s", r.Method)
 			}
 			w.WriteHeader(http.StatusCreated)
-			fmt.Fprint(w, `{"uploadId":"u-xyz"}`)
+			fmt.Fprint(w, `{"uploadId":"3f2c9b41-7d5e-4a18-9c02-5b8e1f0a6d34"}`)
 		},
 		uploadData: func(w http.ResponseWriter, r *http.Request) {
 			atomic.AddInt32(&dataCalls, 1)
@@ -161,7 +161,7 @@ func TestUploadFile_AutoDetectsContentTypeFromExtension(t *testing.T) {
 			ts := &testServer{
 				uploadInit: func(w http.ResponseWriter, r *http.Request) {
 					w.WriteHeader(http.StatusCreated)
-					fmt.Fprint(w, `{"uploadId":"u-1"}`)
+					fmt.Fprint(w, `{"uploadId":"3f2c9b41-7d5e-4a18-9c02-5b8e1f0a6d35"}`)
 				},
 				uploadData: func(w http.ResponseWriter, r *http.Request) {
 					seenContentType = r.Header.Get("Content-Type")
@@ -192,7 +192,7 @@ func TestUploadFile_BlockedReturnsFileRejected(t *testing.T) {
 	ts := &testServer{
 		uploadInit: func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			fmt.Fprint(w, `{"uploadId":"u-blk"}`)
+			fmt.Fprint(w, `{"uploadId":"3f2c9b41-7d5e-4a18-9c02-5b8e1f0a6d36"}`)
 		},
 		uploadData: func(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprint(w, `{"state":"BLOCKED","bytesReceived":0,"verdict":"infected","reason":"av-positive"}`)
@@ -247,7 +247,7 @@ func TestUploadFile_PropagatesDataPUTErrors(t *testing.T) {
 	ts := &testServer{
 		uploadInit: func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusCreated)
-			fmt.Fprint(w, `{"uploadId":"u-conflict"}`)
+			fmt.Fprint(w, `{"uploadId":"3f2c9b41-7d5e-4a18-9c02-5b8e1f0a6d37"}`)
 		},
 		uploadData: func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusConflict)

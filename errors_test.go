@@ -55,3 +55,24 @@ func contains(s, sub string) bool {
 	}
 	return false
 }
+
+func TestAPIError_IsMatchesTheCodesAddedSince0_1(t *testing.T) {
+	cases := []struct {
+		code     string
+		sentinel error
+	}{
+		{"invalid_grant", signalplait.ErrInvalidGrant},
+		{"subscription_expired", signalplait.ErrSubscriptionExpired},
+		{"temporarily_unavailable", signalplait.ErrTemporarilyUnavailable},
+		{"service_restarting", signalplait.ErrServiceRestarting},
+		{"duplicate_upload", signalplait.ErrDuplicateUpload},
+		{"upload_already_completed", signalplait.ErrUploadAlreadyCompleted},
+		{"upload_blocked", signalplait.ErrUploadBlocked},
+		{"too_many_rows", signalplait.ErrTooManyRows},
+	}
+	for _, c := range cases {
+		if !errors.Is(&signalplait.APIError{StatusCode: 409, Code: c.code}, c.sentinel) {
+			t.Errorf("errors.Is(%q, %v) = false; want true", c.code, c.sentinel)
+		}
+	}
+}
