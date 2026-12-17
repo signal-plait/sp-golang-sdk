@@ -9,6 +9,11 @@ git -C "$main" fetch --prune --quiet origin
 base=$(git -C "$main" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/main)
 cwds=$(lsof -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | sort -u || true)
 
+# A worktree created or used in the last 24 hours is never removed: its owner may not have locked it yet.
+recent() {
+  local gd; gd=$(git -C "$1" rev-parse --absolute-git-dir)
+  [[ -n "$(find "$gd" -maxdepth 1 \( -name index -o -name HEAD -o -name ORIG_HEAD \) -mtime -1 2>/dev/null)" ]]
+}
 in_use() { grep -qxF "$1" <<<"$cwds" || grep -qF "$1/" <<<"$cwds"; }
 # Merged PRs from a branch, one per line: "<head oid> <base branch> <merge commit oid>". Empty without gh.
 merged_prs() {
@@ -18,7 +23,8 @@ merged_prs() {
 }
 
 removed=0
-while IFS=$'\t' read -r path branch locked; do
+# Fields are separated by \x1f, not a tab: tabs are IFS whitespace and would collapse an empty field.
+while IFS=$'\x1f' read -r path branch locked; do
   [[ -z "$path" || "$path" == "$main" ]] && continue
   if [[ ! -d "$path" ]]; then   # record of a removed folder: never pruned here
     rec=$(git -C "$main" worktree list --porcelain | awk -v p="$path" '$0=="worktree "p{f=1} f&&/^HEAD /{print $2; exit}')
@@ -29,6 +35,7 @@ while IFS=$'\t' read -r path branch locked; do
   fi
   if [[ -n "$locked" ]]; then echo "KEEP    $path  (locked: $locked)"; continue; fi
   if in_use "$path"; then echo "KEEP    $path  (in use)"; continue; fi
+  if recent "$path"; then echo "KEEP    $path  (used in the last 24 h)"; continue; fi
   if [[ -n "$(git -C "$path" status --porcelain)" ]]; then echo "ASK     $path  (modified or untracked files)"; continue; fi
   head=$(git -C "$path" rev-parse HEAD); ok=""; prs=""; why=""
   [[ -n "$branch" ]] && prs=$(merged_prs "$branch")
@@ -48,15 +55,15 @@ while IFS=$'\t' read -r path branch locked; do
   else echo "KEEP    $path  (not shipped)"; continue; fi
   echo "REMOVE  $path  ${branch:-(detached)}"
   if (( apply )); then
-    git -C "$main" worktree remove "$path"   # refuses anything dirty; the branch stays
-    removed=$((removed + 1))
+    # refuses anything dirty or locked; the branch stays. A failure is reported and the sweep goes on.
+    if git -C "$main" worktree remove "$path"; then removed=$((removed + 1)); else echo "FAILED  $path  (left in place)"; fi
   fi
 done < <(git -C "$main" worktree list --porcelain | awk '
   /^worktree /{p=substr($0,10); b=""; l=""}
   /^branch /{b=$2; sub("refs/heads/","",b)}
   /^locked/{l=substr($0,8); if(l=="")l="yes"}
-  /^$/{print p"\t"b"\t"l; p=""}
-  END{if(p!="")print p"\t"b"\t"l}')
+  /^$/{print p"\037"b"\037"l; p=""}
+  END{if(p!="")print p"\037"b"\037"l}')
 
 if (( apply )); then echo "Removed $removed worktree(s). Branches were kept."
 else echo "Dry run. Re-run with --apply to remove the REMOVE rows."; fi

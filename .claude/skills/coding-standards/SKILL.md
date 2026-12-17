@@ -6,7 +6,7 @@ description: How Go code is written here. Covers layering (rest owns HTTP, domai
 # Coding standards
 
 <!-- shared:go-coding-standards v1 2026-12-17 · source: mad-api/.claude/skills/coding-standards/SKILL.md · same file in every Go repo -->
-**Read `REPO.md` in this folder as well.** It names this repo's packages, the handler shape to copy, and its own rules. Where the two differ, `REPO.md` wins.
+**Read `REPO.md` in this folder as well.** It names this repo's packages and its own rules (in some repos, the handler shape to copy). Where the two differ, `REPO.md` wins.
 
 Security: run the `security-review` skill on every PR before and after merging (AGENTS.md).
 
